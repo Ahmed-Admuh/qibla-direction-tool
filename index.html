@@ -851,8 +851,8 @@ const QCore = (function () {
 /* ================= CONFIG ================= */
 const APP_NAME = 'Qibla Finder';          // ← rename the whole app here (see name ideas in the chat)
 const APP_VERSION = '2.0.0';
-// Paste your Google Maps JavaScript API key between the quotes — or leave it empty and paste it
-// in the app (Settings ▸ Google Maps key / on the map screen). It's only used for the Map method.
+// Google Maps JavaScript API key, used only for the Map method. Public by design:
+// keep it restricted to this site's address (HTTP referrers) in Google Cloud.
 const GOOGLE_MAPS_API_KEY = 'AIzaSyAGYwat-nNieFdO2tW8KxQWC1VdXfJZGs4';
 
 /* ================= helpers ================= */
@@ -919,21 +919,16 @@ updateNet();
 
 /* ================= Google Maps loader ================= */
 let mapState = 'idle'; // idle | loading | ready | failed
-function getMapsKey() { return (GOOGLE_MAPS_API_KEY || store.get('qf_gmaps_key', '') || '').trim(); }
 function showMapOffline(kind) {
   const c = $('map-offline-card');
   let html = '';
-  const keyRow = `<div class="row"><input class="text-input" id="mo-key" placeholder="Paste Google Maps API key (AIza…)" value="${esc(getMapsKey())}"><button class="btn btn-dark btn-sm" id="mo-save" type="button">Save &amp; load map</button></div>`;
   if (kind === 'offline') {
     html = `<h3>Map needs the internet</h3><p>Google’s satellite imagery can’t be stored for offline use. Everything else still works right now:</p>
       <ul><li><b>Compass</b> — Qibla bearing, declination and reliability tests (GPS works without data)</li><li><b>History</b> — your saved results and diagrams</li></ul>
       <div class="row"><button class="btn btn-dark" id="mo-compass" type="button">Open Compass</button><button class="btn btn-outline" id="mo-hist" type="button">Open History</button></div>
       <p style="font-size:12px;color:#6b6657;margin-top:12px">The map loads automatically when you’re back online.</p>`;
-  } else if (kind === 'nokey') {
-    html = `<h3>Add your map key</h3><p>The Map method needs a Google Maps JavaScript API key (with <b>Maps JavaScript</b>, <b>Geocoding</b> and <b>Places</b> enabled). Paste it once — it’s saved only on this device.</p>${keyRow}
-      <p style="font-size:12px;color:#6b6657;margin-top:12px">Or open <b>Compass</b> now — it needs no key.</p><div class="row"><button class="btn btn-outline" id="mo-compass" type="button">Open Compass</button></div>`;
   } else if (kind === 'authfail') {
-    html = `<h3>Google rejected the key</h3><p>Check that billing is on, the APIs above are enabled, and (if you restricted the key) that this site’s address is allowed under <i>HTTP referrers</i>.</p>${keyRow}<div class="row"><button class="btn btn-outline" id="mo-compass" type="button">Open Compass</button></div>`;
+    html = `<h3>The map isn’t available right now</h3><p>Google Maps didn’t accept this site’s request. You can still find the Qibla with the Compass.</p><div class="row"><button class="btn btn-dark" id="mo-compass" type="button">Open Compass</button></div>`;
   } else {
     html = `<h3>Couldn’t load the map</h3><p>Check your connection and try again.</p><div class="row"><button class="btn btn-dark" id="mo-retry" type="button">Retry</button><button class="btn btn-outline" id="mo-compass" type="button">Open Compass</button></div>`;
   }
@@ -941,14 +936,12 @@ function showMapOffline(kind) {
   $('map-offline').classList.toggle('hidden', document.body.classList.contains('mode-compass'));
   const on = (id, fn) => { const e = $(id); if (e) e.onclick = fn; };
   on('mo-compass', () => setMode('compass')); on('mo-hist', openHistory); on('mo-retry', () => { mapState = 'idle'; loadMaps(); });
-  on('mo-save', () => { const v = $('mo-key').value.trim(); if (!v) return; store.set('qf_gmaps_key', v); mapState = 'idle'; loadMaps(); });
   setHint(kind === 'offline' ? 'Offline — use Compass, or reconnect for the map.' : 'The map is not loaded yet.');
 }
 function loadMaps() {
   if (mapState === 'loading' || mapState === 'ready') return;
   if (!navigator.onLine) { mapState = 'idle'; showMapOffline('offline'); return; }
-  const key = getMapsKey();
-  if (!key) { mapState = 'idle'; showMapOffline('nokey'); return; }
+  if (!GOOGLE_MAPS_API_KEY) { mapState = 'failed'; showMapOffline('authfail'); return; }
   mapState = 'loading';
   setHint('Loading map…');
   window.__qfMapsReady = () => { try { initMap(); } catch (e) { console.error(e); mapState = 'failed'; showMapOffline('failed'); } };
@@ -956,7 +949,7 @@ function loadMaps() {
   const old = document.getElementById('gmaps-script'); if (old) old.remove();
   const s = document.createElement('script');
   s.id = 'gmaps-script'; s.async = true;
-  s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&libraries=places&v=weekly&loading=async&callback=__qfMapsReady';
+  s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(GOOGLE_MAPS_API_KEY) + '&libraries=places&v=weekly&loading=async&callback=__qfMapsReady';
   s.onerror = () => { mapState = 'failed'; showMapOffline(navigator.onLine ? 'failed' : 'offline'); };
   document.head.appendChild(s);
 }
@@ -2149,7 +2142,6 @@ let swStatus = 'unsupported';
 function renderSettings() {
   const sw = (id, key, label, sub) => `<div class="set-row"><div>${label}${sub ? `<small>${sub}</small>` : ''}</div><label class="switch"><input type="checkbox" id="${id}" ${S[key] ? 'checked' : ''}><span></span></label></div>`;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent); const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  const keyLocked = !!GOOGLE_MAPS_API_KEY;
   $('settings-body').innerHTML = `
     <div class="set-group">General</div>
     <div class="set-row"><div>Units for the floor triangle<small>Jacket / mat / tape measure</small></div><select class="text-input" id="set-units"><option value="cm" ${S.units === 'cm' ? 'selected' : ''}>cm / m</option><option value="in" ${S.units === 'in' ? 'selected' : ''}>inches</option></select></div>
@@ -2158,7 +2150,6 @@ function renderSettings() {
     ${sw('set-loupe', 'loupe', 'Magnifier while dragging a marker', 'Shows a close-up bubble above your finger')}
     ${sw('set-guide', 'guide', 'Extended guide line through A and B', 'Dashed line that helps you check against the wall')}
     ${sw('set-auto', 'autoplace', 'Place “You” automatically from GPS', 'The Qibla bearing hardly changes over a few metres — only A and B need precision')}
-    ${keyLocked ? '' : `<div class="set-row" style="align-items:flex-start;flex-direction:column"><div>Google Maps API key<small>Saved only on this device. Restrict it to your site address in Google Cloud.</small></div><div class="field-row" style="width:100%;margin:0"><input class="text-input" id="set-key" placeholder="AIza…" value="${esc(getMapsKey())}"><button class="btn btn-dark btn-sm" id="set-key-save" type="button">Save</button></div></div>`}
     <div class="set-group">Compass</div>
     ${sw('set-haptics', 'haptics', 'Vibrate when aligned', 'Android only (iPhone browsers don’t allow it)')}
     ${sw('set-wake', 'wake', 'Keep screen awake in Compass', '')}
@@ -2172,7 +2163,6 @@ function renderSettings() {
   bind('set-loupe', 'loupe'); bind('set-guide', 'guide'); bind('set-auto', 'autoplace'); bind('set-haptics', 'haptics'); bind('set-wake', 'wake');
   $('set-units').onchange = (e) => { S.units = e.target.value; saveSettings(); };
   $('set-tol').onchange = (e) => { S.tol = +e.target.value; saveSettings(); buildTolChips(); drawDialStatic(); };
-  const ks = $('set-key-save'); if (ks) ks.onclick = () => { store.set('qf_gmaps_key', $('set-key').value.trim()); showToast('Key saved. Loading map…'); mapState = 'idle'; closeModal('settingsModal'); loadMaps(); };
   const ins = $('set-install'); if (ins) ins.onclick = async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; renderSettings(); };
   $('set-reset').onclick = () => { if (confirm('Delete history, recents, calibration and settings from this device?')) { ['qf_history_v1', 'qf_recent_v1', 'qf_cal', 'qf_gyro', 'qf_settings_v1', 'qf_lastloc'].forEach(store.del); Object.assign(S, DEFAULTS); Cmp.cal = null; Cmp.gyro = null; updateCalUI(); showToast('Cleared.'); renderSettings(); } };
   refreshOfflineStatus();
