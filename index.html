@@ -216,6 +216,7 @@ select.text-input { flex: 0 0 auto; font-family: var(--font-body); }
 .cv-grid { max-width: 1020px; margin: 0 auto; display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 16px; align-items: start; }
 .cv-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .dark-card { background: rgba(255,255,255,.06); border: 1px solid rgba(201,162,75,.22); border-radius: var(--radius); padding: 14px 15px; }
+.dark-card .kv .k, .dark-card .field-row label { color: rgba(244,239,228,.82); }
 .dark-card h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold-light); font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .loc-bar { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
 .loc-bar .loc-main { flex: 1; min-width: 0; }
@@ -871,7 +872,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 function fmtDist(m) { return m >= 1000 ? (m / 1000).toFixed(1) + ' km' : m >= 10 ? Math.round(m) + ' m' : m.toFixed(1) + ' m'; }
 
 /* ================= settings ================= */
-const DEFAULTS = { units: 'cm', tol: 5, loupe: true, guide: true, autoplace: true, haptics: true, wake: true, baseObj: 'jacket', customLen: 100 };
+const DEFAULTS = { units: 'cm', tol: 5, loupe: true, guide: true, autoplace: true, satLabels: false, haptics: true, wake: true, baseObj: 'jacket', customLen: 100 };
 const S = Object.assign({}, DEFAULTS, store.get('qf_settings_v1', {}));
 function saveSettings() { store.set('qf_settings_v1', S); }
 
@@ -988,11 +989,12 @@ const ll = (m) => { const p = m.getPosition(); return { lat: p.lat(), lng: p.lng
 function initMap() {
   const last = store.get('qf_lastloc', null);
   map = new google.maps.Map($('map'), {
-    zoom: last ? 17 : 3, center: last ? { lat: last.lat, lng: last.lng } : Q.KAABA, mapTypeId: 'satellite',
+    zoom: last ? 17 : 3, center: last ? { lat: last.lat, lng: last.lng } : Q.KAABA, mapTypeId: S.satLabels ? 'hybrid' : 'satellite',
     gestureHandling: 'greedy', tilt: 0, heading: 0, disableDefaultUI: true, clickableIcons: false,
     zoomControl: !isMobile(), zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_CENTER },
     keyboardShortcuts: false, maxZoom: 21,
   });
+  setBaseMapType('satellite');
   geocoder = new google.maps.Geocoder();
   mapState = 'ready';
   $('map-offline').classList.add('hidden');
@@ -1101,7 +1103,9 @@ async function refreshYouName() {
   const p = ll(myMarker); const key = p.lat.toFixed(3) + ',' + p.lng.toFixed(3);
   if (key === lastGeoKey && youPlaceName) return;
   lastGeoKey = key; youPlaceName = null;
-  youPlaceName = await reverseGeocode(p);
+  const name = await reverseGeocode(p);
+  if (key !== lastGeoKey) return; // moved or restarted meanwhile
+  youPlaceName = name;
   if (R) scheduleHistorySave();
 }
 
@@ -1217,19 +1221,22 @@ function hideLoupe() { $('loupe').style.display = 'none'; }
 
 /* ---------- restart / map types ---------- */
 function restartTool() {
-  [refMarker1, refMarker2].forEach(m => m && m.setMap(null));
+  if (qiblaLineVisible) toggleQiblaLine();
+  [myMarker, refMarker1, refMarker2].forEach(m => m && m.setMap(null));
   if (guideLine) guideLine.setMap(null);
-  refMarker1 = refMarker2 = null; R = null; curHistId = null;
+  myMarker = refMarker1 = refMarker2 = null; R = null; curHistId = null; youPlaceName = null; lastGeoKey = '';
   $('stat-card').classList.add('hidden-card');
   syncSteps(); positionOverlays();
-  showToast(myMarker ? 'Cleared A and B. “You” stays — drag it if you moved.' : 'Ready for a new measurement.');
+  setHint('Search for a place, or tap the map to mark your spot.');
+  showToast('Cleared. Tap the map to mark a new spot, or use the location button to put “You” where you are.');
 }
 function setBaseMapType(type) {
-  baseMapType = type; mapOverlayOn = false;
+  baseMapType = type; mapOverlayOn = type === 'satellite' && S.satLabels;
   document.querySelectorAll('.mt-tab').forEach(t => t.classList.toggle('active', t.dataset.type === type));
   $('mt-overlay-label').textContent = type === 'roadmap' ? 'Terrain' : 'Labels';
-  $('mt-overlay-checkbox').checked = false; applyMapType();
+  $('mt-overlay-checkbox').checked = mapOverlayOn; applyMapType();
 }
+function applySatLabelsDefault() { if (map && baseMapType === 'satellite') setBaseMapType('satellite'); }
 function applyMapType() {
   map.setMapTypeId(baseMapType === 'roadmap' ? (mapOverlayOn ? 'terrain' : 'roadmap') : (mapOverlayOn ? 'hybrid' : 'satellite'));
 }
@@ -2149,6 +2156,7 @@ function renderSettings() {
     <div class="set-group">Map method</div>
     ${sw('set-loupe', 'loupe', 'Magnifier while dragging a marker', 'Shows a close-up bubble above your finger')}
     ${sw('set-guide', 'guide', 'Extended guide line through A and B', 'Dashed line that helps you check against the wall')}
+    ${sw('set-satlabels', 'satLabels', 'Labels on the satellite map', 'Open the map with street and place names showing')}
     ${sw('set-auto', 'autoplace', 'Place “You” automatically from GPS', 'The Qibla bearing hardly changes over a few metres — only A and B need precision')}
     <div class="set-group">Compass</div>
     ${sw('set-haptics', 'haptics', 'Vibrate when aligned', 'Android only (iPhone browsers don’t allow it)')}
@@ -2159,12 +2167,12 @@ function renderSettings() {
     <div class="set-group">Data</div>
     <div class="set-row"><div>Clear saved data<small>History, recents, calibration, settings</small></div><button class="btn btn-outline btn-sm" id="set-reset" type="button">Clear</button></div>
     <p class="dim" style="color:#7a7568;font-size:11.5px;margin-top:14px">${esc(APP_NAME)} v${APP_VERSION} · magnetic model WMM2025 (valid 2025–2030) · Qibla = great-circle bearing to the Kaaba (21.4225°N, 39.8262°E)</p>`;
-  const bind = (id, key) => { const e = $(id); if (e) e.onchange = () => { S[key] = e.checked; saveSettings(); if (key === 'guide') updateGuideLine(); }; };
-  bind('set-loupe', 'loupe'); bind('set-guide', 'guide'); bind('set-auto', 'autoplace'); bind('set-haptics', 'haptics'); bind('set-wake', 'wake');
+  const bind = (id, key) => { const e = $(id); if (e) e.onchange = () => { S[key] = e.checked; saveSettings(); if (key === 'guide') updateGuideLine(); if (key === 'satLabels') applySatLabelsDefault(); }; };
+  bind('set-loupe', 'loupe'); bind('set-guide', 'guide'); bind('set-auto', 'autoplace'); bind('set-satlabels', 'satLabels'); bind('set-haptics', 'haptics'); bind('set-wake', 'wake');
   $('set-units').onchange = (e) => { S.units = e.target.value; saveSettings(); };
   $('set-tol').onchange = (e) => { S.tol = +e.target.value; saveSettings(); buildTolChips(); drawDialStatic(); };
   const ins = $('set-install'); if (ins) ins.onclick = async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; renderSettings(); };
-  $('set-reset').onclick = () => { if (confirm('Delete history, recents, calibration and settings from this device?')) { ['qf_history_v1', 'qf_recent_v1', 'qf_cal', 'qf_gyro', 'qf_settings_v1', 'qf_lastloc'].forEach(store.del); Object.assign(S, DEFAULTS); Cmp.cal = null; Cmp.gyro = null; updateCalUI(); showToast('Cleared.'); renderSettings(); } };
+  $('set-reset').onclick = () => { if (confirm('Delete history, recents, calibration and settings from this device?')) { ['qf_history_v1', 'qf_recent_v1', 'qf_cal', 'qf_gyro', 'qf_settings_v1', 'qf_lastloc'].forEach(store.del); Object.assign(S, DEFAULTS); applySatLabelsDefault(); Cmp.cal = null; Cmp.gyro = null; updateCalUI(); showToast('Cleared.'); renderSettings(); } };
   refreshOfflineStatus();
 }
 async function refreshOfflineStatus() {
