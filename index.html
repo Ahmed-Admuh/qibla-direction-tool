@@ -84,7 +84,7 @@ body.offline #net-badge { display: inline-block; }
 #steps li.done { color: var(--teal); border-color: rgba(30,75,71,.3); background: rgba(30,75,71,.07); }
 #steps li.done .n { background: var(--teal); color: var(--ivory); }
 #hint { font-size: 12.5px; color: var(--ink-soft); font-style: italic; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body.mode-compass .tb-sub { display: none; }
+body.mode-compass .tb-sub, body.mode-sun .tb-sub { display: none; }
 
 /* ---------- Map overlays ---------- */
 #maptype-control { position: absolute; bottom: 24px; left: 16px; z-index: 10; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.28); overflow: hidden; user-select: none; }
@@ -198,6 +198,7 @@ body.mode-compass .tb-sub { display: none; }
 .hist-date { font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
 .tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: rgba(30,75,71,.12); color: var(--teal); margin-right: 6px; }
 .tag.compass { background: rgba(181,84,42,.14); color: var(--terracotta); }
+.tag.sun { background: rgba(240,128,60,.18); color: #9a4a12; }
 .hist-body { font-family: var(--font-mono); font-size: 12px; margin: 6px 0; color: var(--ink); line-height: 1.6; }
 .hist-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .empty { text-align: center; color: var(--ink-soft); font-size: 13px; padding: 26px 10px; }
@@ -212,7 +213,7 @@ body.mode-compass .tb-sub { display: none; }
 select.text-input { flex: 0 0 auto; font-family: var(--font-body); }
 
 /* ---------- Compass view ---------- */
-#compass-view { position: absolute; left: 0; right: 0; bottom: 0; top: var(--hdr); z-index: 8; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; background: radial-gradient(ellipse at 50% 0%, #1f4256 0%, var(--navy) 62%); color: var(--ivory); padding: 14px 14px calc(30px + var(--sab)); }
+#compass-view, #sun-view { position: absolute; left: 0; right: 0; bottom: 0; top: var(--hdr); z-index: 8; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; background: radial-gradient(ellipse at 50% 0%, #1f4256 0%, var(--navy) 62%); color: var(--ivory); padding: 14px 14px calc(30px + var(--sab)); }
 .cv-grid { max-width: 1020px; margin: 0 auto; display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 16px; align-items: start; }
 .cv-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .dark-card { background: rgba(255,255,255,.06); border: 1px solid rgba(201,162,75,.22); border-radius: var(--radius); padding: 14px 15px; }
@@ -269,6 +270,22 @@ select.text-input { flex: 0 0 auto; font-family: var(--font-body); }
 #perm-card { text-align: center; }
 #perm-card p { font-size: 13px; line-height: 1.5; margin: 6px 0 10px; color: rgba(244,239,228,.85); }
 
+/* ---------- Sun view ---------- */
+#sun-dial { width: 100%; max-width: 380px; margin: 0 auto; aspect-ratio: 1/1; }
+#sun-dial svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.sun-ans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sun-ans .dark-card { padding: 12px 12px 13px; }
+.sun-ans p { margin: 0; font-size: 12.5px; line-height: 1.4; color: rgba(244,239,228,.82); }
+.sun-ans b { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: 25px; line-height: 1.1; letter-spacing: -.5px; }
+.sun-ans i { font-style: normal; font-weight: 700; font-size: 14px; color: var(--gold-light); }
+#sun-msg { border-radius: 12px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.4; background: rgba(217,144,47,.2); border: 1px solid rgba(217,144,47,.6); }
+#sun-msg.night { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); }
+#sun-banner { display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 10px 14px; font-size: 13px; line-height: 1.4; background: rgba(45,127,249,.18); border: 1px solid rgba(45,127,249,.55); }
+#sun-banner span { flex: 1; min-width: 0; }
+.sun-legend { display: flex; justify-content: center; gap: 16px; font-size: 12px; margin-top: 10px; color: rgba(244,239,228,.82); }
+.sun-legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+#sun-time { color-scheme: dark; width: 100%; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .cv-grid { grid-template-columns: 1fr; }
@@ -311,7 +328,8 @@ select.text-input { flex: 0 0 auto; font-family: var(--font-body); }
   .modal-card { padding: 16px 14px 14px; }
   #ro-heading { font-size: 34px; }
 }
-@media (max-width: 380px) { .mode-switch button { padding: 7px 10px; } .icon-btn { width: 34px; } }
+@media (max-width: 480px) { .mode-switch button { padding: 7px 9px; } .tb-icons .icon-btn { width: 34px; } #net-badge { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); font-size: 9.5px; padding: 2px 8px; } }
+@media (max-width: 380px) { .brand { display: none; } .mode-switch button { padding: 7px 7px; font-size: 12px; } .icon-btn { width: 34px; } }
 @media print { body * { visibility: hidden; } }
 
 </style>
@@ -341,6 +359,7 @@ select.text-input { flex: 0 0 auto; font-family: var(--font-body); }
       <div class="mode-switch" role="tablist" aria-label="Method">
         <button type="button" id="mode-map" class="active" data-mode="map" role="tab">Map</button>
         <button type="button" id="mode-compass" data-mode="compass" role="tab">Compass</button>
+        <button type="button" id="mode-sun" data-mode="sun" role="tab">Sun</button>
       </div>
 
       <div id="net-badge">OFFLINE</div>
@@ -419,8 +438,8 @@ select.text-input { flex: 0 0 auto; font-family: var(--font-body); }
   <!-- ===== COMPASS MODE ===== -->
   <section id="compass-view" class="hidden" aria-label="Compass">
     <div class="cv-grid">
-      <div class="cv-col">
-        <div class="dark-card">
+      <div class="cv-col" id="loc-home">
+        <div class="dark-card" id="loc-card">
           <div class="loc-bar">
             <div class="loc-main">
               <div class="loc-name" id="loc-name">Finding your location…</div>
@@ -528,6 +547,48 @@ select.text-input { flex: 0 0 auto; font-family: var(--font-body); }
     </div>
   </section>
 
+  <!-- ===== SUN MODE ===== -->
+  <section id="sun-view" class="hidden" aria-label="Sun">
+    <div class="cv-grid">
+      <div class="cv-col" id="sun-col">
+        <div id="sun-banner" class="hidden"><span id="sun-banner-text"></span><button class="btn btn-sm btn-light" id="sun-live" type="button">Back to live</button></div>
+        <div id="sun-msg" class="hidden"></div>
+        <div class="sun-ans hidden" id="sun-ans">
+          <div class="dark-card"><h4>Sun</h4><p>Face the sun, then turn</p><b id="sun-turn">--</b><i id="sun-dir"></i></div>
+          <div class="dark-card"><h4>Shadow</h4><p>Face along your shadow, then turn</p><b id="sha-turn">--</b><i id="sha-dir"></i></div>
+        </div>
+        <div class="dark-card">
+          <div id="sun-dial"></div>
+          <div class="sun-legend"><span><i style="background:#F0803C"></i>Sun</span><span><i style="background:#9FB9C8"></i>Shadow</span><span><i style="background:#E4C878"></i>Qibla</span></div>
+          <div class="res-grid"><div><b id="sun-az">--</b><span>Sun azimuth</span></div><div><b id="sun-el">--</b><span>Sun height</span></div><div><b id="sun-qibla">--</b><span>Qibla</span></div></div>
+          <div class="btn-row"><button class="btn btn-gold" id="sun-floor" type="button">Use shadow as reference line</button><button class="btn btn-light" id="sun-save" type="button">Save to History</button></div>
+        </div>
+      </div>
+      <div class="cv-col">
+        <div class="dark-card">
+          <h4>How to use it</h4>
+          <p class="dim" style="margin:0">Stand a pen or stick upright, or use the edge of a window frame. Its shadow points straight away from the sun. Use the shadow, and never look directly at the sun.</p>
+        </div>
+        <div class="dark-card" id="sun-plan">
+          <h4>Plan ahead <span class="dim" id="sun-plan-day" style="text-transform:none;letter-spacing:0"></span></h4>
+          <div class="kv"><span class="k">Sun is exactly in the Qibla direction</span><span class="v" id="plan-sun">--</span><span class="k">Shadow points to the Qibla</span><span class="v" id="plan-sha">--</span></div>
+          <div class="test-row" style="display:block;margin-top:10px"><div class="tr-name">Sun over the Kaaba</div><div id="plan-kaaba" style="margin:4px 0;font-family:var(--font-mono);font-size:13px">--</div><div class="tr-desc">At that moment, wherever the sun is up, the sun’s direction <b>is</b> the Qibla.</div></div>
+          <p class="dim" id="plan-tz" style="margin:8px 0 0"></p>
+        </div>
+        <div class="dark-card" id="sun-time-card">
+          <h4>Time <span class="dim" id="sun-clock" style="text-transform:none;letter-spacing:0"></span></h4>
+          <button class="btn btn-sm btn-light" id="sun-manual" type="button">Set time manually</button>
+          <div class="field-row hidden" id="sun-time-row" style="margin:0"><input class="text-input" id="sun-time" type="datetime-local" aria-label="Date and time"><button class="btn btn-sm btn-gold" id="sun-now" type="button">Use now</button></div>
+        </div>
+        <div class="dark-card">
+          <h4>Accuracy <span class="dim" style="text-transform:none;letter-spacing:0">works offline</span></h4>
+          <div class="kv"><span class="k">Using a shadow by hand</span><span class="v">±1–2°</span><span class="k">If the clock is 1 minute off</span><span class="v" id="err-clock">--</span><span class="k">If the location is 10 km off</span><span class="v" id="err-loc">--</span></div>
+          <p class="dim" style="margin:6px 0 0">Needs a correct phone clock, so keep automatic time on.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div id="toast"><span id="toast-msg"></span></div>
 </div>
 
@@ -538,8 +599,8 @@ select.text-input { flex: 0 0 auto; font-family: var(--font-body); }
     <div class="tabs" id="tri-tabs"><button class="active" data-tab="diagram" type="button">Diagram</button><button data-tab="floor" type="button">On the floor (to scale)</button></div>
 
     <div id="tab-diagram">
-      <div class="subtitle">Face point A → B, then turn to face the Qibla</div>
-      <div class="legend"><span><i class="swatch" style="background:#B5542A"></i>Reference (A → B)</span><span><i class="swatch" style="background:#C9A24B"></i>Qibla direction</span></div>
+      <div class="subtitle" id="tri-sub">Face point A → B, then turn to face the Qibla</div>
+      <div class="legend"><span><i class="swatch" style="background:#B5542A"></i><span id="tri-leg-ref">Reference (A → B)</span></span><span><i class="swatch" style="background:#C9A24B"></i>Qibla direction</span></div>
     </div>
     <div id="tab-floor" class="hidden">
       <div class="subtitle">Build the Qibla line with a jacket, mat or tape — no tall mat needed</div>
@@ -834,6 +895,60 @@ const QCore = (function () {
     return { lat, lng };
   }
 
+  /* ---------- Sun (NOAA / Meeus), all times in UTC milliseconds ---------- */
+  /** True azimuth (from north, clockwise) and geometric elevation of the sun, plus the subsolar point. */
+  function sunPosition(ms, lat, lng) {
+    const sin = d => Math.sin(toRad(d)), cos = d => Math.cos(toRad(d));
+    const d = ms / 86400000 + 2440587.5 - 2451545, T = d / 36525;
+    const L0 = norm360(280.46646 + T * (36000.76983 + 0.0003032 * T));
+    const M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+    const C = sin(M) * (1.914602 - T * (0.004817 + 0.000014 * T)) + sin(2 * M) * (0.019993 - 0.000101 * T) + sin(3 * M) * 0.000289;
+    const om = 125.04 - 1934.136 * T;
+    const lam = L0 + C - 0.00569 - 0.00478 * sin(om);
+    const eps = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60 + 0.00256 * cos(om);
+    const decl = toDeg(Math.asin(sin(eps) * sin(lam)));
+    const ra = norm360(toDeg(Math.atan2(cos(eps) * sin(lam), cos(lam))));
+    const gmst = norm360(280.46061837 + 360.98564736629 * d + 0.000387933 * T * T - T * T * T / 38710000);
+    const H = sdiff(gmst + lng, ra);
+    const el = toDeg(Math.asin(Math.max(-1, Math.min(1, sin(lat) * sin(decl) + cos(lat) * cos(decl) * cos(H)))));
+    // same as atan2(sin H, cos H sin lat - tan decl cos lat) + 180, times cos decl
+    const az = norm360(toDeg(Math.atan2(sin(H) * cos(decl), cos(H) * sin(lat) * cos(decl) - sin(decl) * cos(lat))) + 180);
+    return { az, el, decl, H, subLng: sdiff(ra, gmst) };
+  }
+  /** Elevation as seen through the atmosphere (Bennett). Azimuth needs no correction. */
+  function apparentElevation(h) { return h > -1 ? h + 1.02 / Math.tan(toRad(h + 10.3 / (h + 5.11))) / 60 : h; }
+  /** 'night' | 'low' | 'ok' | 'high' | 'overhead' */
+  function sunQuality(el) { return el < 0 ? 'night' : el <= 5 ? 'low' : el <= 70 ? 'ok' : el <= 85 ? 'high' : 'overhead'; }
+  /** Times in [t0,t1) when the sun is up and its azimuth equals `target`. */
+  function sunAzimuthTimes(lat, lng, target, t0, t1) {
+    const off = t => sdiff(sunPosition(t, lat, lng).az, target), out = [];
+    let a = t0, fa = off(a);
+    while (a < t1) {
+      const b = Math.min(a + 60000, t1), fb = off(b);
+      if (fa === 0 || (fa * fb < 0 && Math.abs(fa) < 90 && Math.abs(fb) < 90)) {
+        let lo = a, hi = b, fl = fa;
+        for (let i = 0; i < 20 && fa !== 0; i++) { const m = (lo + hi) / 2, fm = off(m); if (fl * fm <= 0) hi = m; else { lo = m; fl = fm; } }
+        const t = fa === 0 ? a : (lo + hi) / 2;
+        if (sunPosition(t, lat, lng).el > 0) out.push(t);
+      }
+      a = b; fa = fb;
+    }
+    return out;
+  }
+  /** Next `n` moments the sun stands (almost) straight above the Kaaba: noon there on the day the declination passes its latitude. */
+  function sunOverKaaba(fromMs, n = 2) {
+    const DAY = 86400000, out = [];
+    const noon = (day) => { let t = day * DAY + (12 - KAABA.lng / 15) * 3600000; for (let i = 0; i < 3; i++) t -= sunPosition(t, KAABA.lat, KAABA.lng).H / 360 * DAY; return { t, f: sunPosition(t, KAABA.lat, KAABA.lng).decl - KAABA.lat }; };
+    const d0 = Math.floor(fromMs / DAY) - 2;
+    let prev = noon(d0);
+    for (let i = 1; i < 400 * n && out.length < n; i++) {
+      const cur = noon(d0 + i);
+      if (prev.f * cur.f <= 0) { const best = Math.abs(prev.f) < Math.abs(cur.f) ? prev : cur; if (best.t > fromMs && out[out.length - 1] !== best.t) out.push(best.t); }
+      prev = cur;
+    }
+    return out;
+  }
+
   /* ---------- History ---------- */
   function upsertHistory(list, entry, max = 200) {
     const i = list.findIndex(e => e.id === entry.id);
@@ -846,12 +961,13 @@ const QCore = (function () {
   return { KAABA, toRad, toDeg, norm360, sdiff, bearing, qiblaFrom, distance, destinationPoint, computeTurn,
     metersPerPixel, refUncertainty, precisionGrade, AXES, measureGeometry, bestRatio, lateralErrorDeg,
     circMean, circStd, spread, stabilityGrade, gyroCheck, headingFromEuler, totalUncertainty, sectorVerdict,
-    reliabilityScore, wmm, parseLatLng, upsertHistory };
+    reliabilityScore, wmm, parseLatLng, upsertHistory,
+    sunPosition, apparentElevation, sunQuality, sunAzimuthTimes, sunOverKaaba };
 })();
 
 /* ================= CONFIG ================= */
 const APP_NAME = 'Qibla Finder';          // ← rename the whole app here (see name ideas in the chat)
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 // Google Maps JavaScript API key, used only for the Map method. Public by design:
 // keep it restricted to this site's address (HTTP referrers) in Google Cloud.
 const GOOGLE_MAPS_API_KEY = 'AIzaSyAGYwat-nNieFdO2tW8KxQWC1VdXfJZGs4';
@@ -914,7 +1030,7 @@ window.addEventListener('resize', () => { positionOverlays(); if (typeof drawDia
 
 /* ================= connectivity ================= */
 function updateNet() { document.body.classList.toggle('offline', !navigator.onLine); }
-window.addEventListener('offline', () => { updateNet(); showToast('You are offline — Compass, History and diagrams still work.'); });
+window.addEventListener('offline', () => { updateNet(); showToast('You are offline — Compass, Sun, History and diagrams still work.'); });
 window.addEventListener('online', () => { updateNet(); if (mapState !== 'ready') loadMaps(); });
 updateNet();
 
@@ -925,7 +1041,7 @@ function showMapOffline(kind) {
   let html = '';
   if (kind === 'offline') {
     html = `<h3>Map needs the internet</h3><p>Google’s satellite imagery can’t be stored for offline use. Everything else still works right now:</p>
-      <ul><li><b>Compass</b> — Qibla bearing, declination and reliability tests (GPS works without data)</li><li><b>History</b> — your saved results and diagrams</li></ul>
+      <ul><li><b>Compass</b> — Qibla bearing, declination and reliability tests (GPS works without data)</li><li><b>Sun</b> — Qibla from the sun or a shadow, using only your location and clock</li><li><b>History</b> — your saved results and diagrams</li></ul>
       <div class="row"><button class="btn btn-dark" id="mo-compass" type="button">Open Compass</button><button class="btn btn-outline" id="mo-hist" type="button">Open History</button></div>
       <p style="font-size:12px;color:#6b6657;margin-top:12px">The map loads automatically when you’re back online.</p>`;
   } else if (kind === 'authfail') {
@@ -934,7 +1050,7 @@ function showMapOffline(kind) {
     html = `<h3>Couldn’t load the map</h3><p>Check your connection and try again.</p><div class="row"><button class="btn btn-dark" id="mo-retry" type="button">Retry</button><button class="btn btn-outline" id="mo-compass" type="button">Open Compass</button></div>`;
   }
   c.innerHTML = html;
-  $('map-offline').classList.toggle('hidden', document.body.classList.contains('mode-compass'));
+  $('map-offline').classList.toggle('hidden', mode !== 'map');
   const on = (id, fn) => { const e = $(id); if (e) e.onclick = fn; };
   on('mo-compass', () => setMode('compass')); on('mo-hist', openHistory); on('mo-retry', () => { mapState = 'idle'; loadMaps(); });
   setHint(kind === 'offline' ? 'Offline — use Compass, or reconnect for the map.' : 'The map is not loaded yet.');
@@ -961,16 +1077,20 @@ function setMode(m) {
   mode = m; $('toast').classList.remove('show');
   document.body.classList.toggle('mode-compass', m === 'compass');
   document.body.classList.toggle('mode-map', m === 'map');
+  document.body.classList.toggle('mode-sun', m === 'sun');
   $('mode-map').classList.toggle('active', m === 'map');
   $('mode-compass').classList.toggle('active', m === 'compass');
+  $('mode-sun').classList.toggle('active', m === 'sun');
   const mapOnly = ['maptype-control', 'fab-stack', 'dock'];
   mapOnly.forEach(id => $(id).classList.toggle('hidden', m !== 'map' || mapState !== 'ready'));
   if (m !== 'map') { $('stat-card').classList.add('hidden-card'); $('map-offline').classList.add('hidden'); }
   else { if (mapState === 'ready') { $('stat-card').classList.toggle('hidden-card', !R); if (window.google && map) setTimeout(() => google.maps.event.trigger(map, 'resize'), 50); } else $('map-offline').classList.remove('hidden'); }
   $('compass-view').classList.toggle('hidden', m !== 'compass');
+  $('sun-view').classList.toggle('hidden', m !== 'sun');
   document.body.classList.remove('search-open'); closeSuggest();
-  $('search-input').placeholder = m === 'compass' ? 'Set location: city or coordinates' : 'Search a place or paste coordinates';
+  $('search-input').placeholder = m !== 'map' ? 'Set location: city or coordinates' : 'Search a place or paste coordinates';
   if (m === 'compass') compassEnter(); else compassLeave();
+  if (m === 'sun') sunEnter(); else sunLeave();
   if (m === 'map' && mapState === 'idle') loadMaps();
   positionOverlays();
   store.set('qf_mode', m);
@@ -1244,6 +1364,7 @@ function applyMapType() {
 /* ---------- result text / share ---------- */
 function resultText(res, place) {
   if (!res) return '';
+  if (isShadow(res)) return sunText({ ...res, sunAz: Q.norm360(res.ref + 180) });
   return `${APP_NAME} — Qibla ${fmt1(res.qibla)}° from true north` + (place ? ` (${place})` : '') +
     `\nReference A→B: ${fmt1(res.ref)}°\nTurn ${fmt1(res.turn)}° to the ${res.dir} from the reference direction` +
     (res.unc != null ? `\nAccuracy ±${fmt1(res.unc)}° (A–B ${fmtDist(res.dAB)})` : '');
@@ -1348,14 +1469,14 @@ function renderSuggest(q) {
   const box = $('suggest'); sgItems = [];
   let html = '';
   const add = (it) => { it.idx = sgItems.length; sgItems.push(it); return `<div class="sg-item ${it.type === 'me' ? 'me' : ''}" role="option" data-i="${it.idx}"><div class="sg-ico">${it.icon}</div><div class="sg-text"><div class="sg-main">${it.mainHtml}</div>${it.sec ? `<div class="sg-sec">${esc(it.sec)}</div>` : ''}</div></div>`; };
-  if (mode === 'map' || mode === 'compass') html += add({ type: 'me', icon: '◎', mainHtml: mode === 'compass' ? 'Use my current location' : 'Go to my location', sec: '' });
+  html += add({ type: 'me', icon: '◎', mainHtml: mode !== 'map' ? 'Use my current location' : 'Go to my location', sec: '' });
   const coords = Q.parseLatLng(q);
   if (coords) html += add({ type: 'coords', icon: '⌖', mainHtml: 'Go to ' + coords.lat.toFixed(5) + ', ' + coords.lng.toFixed(5), sec: 'Coordinates', coords });
   if (!q.trim()) {
     const r = recents();
     if (r.length) { html += '<div class="sg-head">Recent</div>'; r.forEach(x => { html += add({ type: 'recent', icon: '↺', mainHtml: esc(x.text), sec: x.sec || '', rec: x }); }); }
   }
-  if (q.trim() && !coords && mode === 'compass') {
+  if (q.trim() && !coords && mode !== 'map') {
     const cs = cityMatches(q);
     if (cs.length) { html += '<div class="sg-head">Cities (work offline)</div>'; cs.forEach(c => { html += add({ type: 'city', icon: '🏙', mainHtml: esc(c.n), sec: c.lat.toFixed(2) + ', ' + c.lng.toFixed(2), city: c }); }); }
   }
@@ -1364,7 +1485,7 @@ function renderSuggest(q) {
     sgPreds.forEach(p => { html += add({ type: 'pred', icon: '⚲', mainHtml: highlight(p.main, p.ranges), sec: p.sec, pred: p }); });
     if (!sgPreds.length && !sgLoading) html += '<div class="sg-foot">No matches — press Enter to try a full search</div>';
   }
-  if (sgOfflineNote) html += '<div class="sg-foot">Offline — place search needs internet. Coordinates' + (mode === 'compass' ? ' and cities' : '') + ' still work.</div>';
+  if (sgOfflineNote) html += '<div class="sg-foot">Offline — place search needs internet. Coordinates' + (mode !== 'map' ? ' and cities' : '') + ' still work.</div>';
   if (sgLoading) html += '<div class="sg-foot">Searching…</div>';
   box.innerHTML = html;
   if (html) openSuggest(); else closeSuggest();
@@ -1405,7 +1526,7 @@ async function resolveSelection(it) {
 async function chooseItem(it) {
   closeSuggest(); $('search-input').blur(); document.body.classList.remove('search-open');
   try {
-    if (it.type === 'me') { if (mode === 'compass') compassUseGps(); else locateMe(); return; }
+    if (it.type === 'me') { if (mode !== 'map') compassUseGps(); else locateMe(); return; }
     let place;
     if (it.type === 'coords') place = { lat: it.coords.lat, lng: it.coords.lng, name: it.coords.lat.toFixed(5) + ', ' + it.coords.lng.toFixed(5) };
     else if (it.type === 'city') place = { lat: it.city.lat, lng: it.city.lng, name: it.city.n };
@@ -1419,7 +1540,7 @@ async function chooseItem(it) {
 }
 
 function goToPlace(place) {
-  if (mode === 'compass') { setLocation({ lat: place.lat, lng: place.lng, name: shortName(place.name), source: 'search' }); return; }
+  if (mode !== 'map') { setLocation({ lat: place.lat, lng: place.lng, name: shortName(place.name), source: 'search' }); return; }
   flyTo(place);
   const act = { label: myMarker ? 'Move “You” here' : 'Place “You” here', fn: () => {
     const pos = new google.maps.LatLng(place.lat, place.lng);
@@ -1435,7 +1556,7 @@ async function submitSearch() {
   if (sgActive >= 0 && sgItems[sgActive]) return chooseItem(sgItems[sgActive]);
   const c = Q.parseLatLng(q);
   if (c) return chooseItem({ type: 'coords', coords: c });
-  if (mode === 'compass') { const cs = cityMatches(q); if (cs.length) return chooseItem({ type: 'city', city: cs[0] }); }
+  if (mode !== 'map') { const cs = cityMatches(q); if (cs.length) return chooseItem({ type: 'city', city: cs[0] }); }
   if (sgPreds && sgPreds.length) return chooseItem(sgItems.find(i => i.type === 'pred'));
   if (!geocoder || !navigator.onLine) { showToast('Place search needs internet. You can type coordinates like 49.28, -123.12.'); return; }
   geocoder.geocode({ address: q }, (r, st) => {
@@ -1496,14 +1617,22 @@ function baseCm() {
 }
 function objLabel() { const o = OBJECTS.find(x => x.id === S.baseObj) || OBJECTS[0]; return o.id === 'custom' ? 'base' : o.label.toLowerCase(); }
 
+/** Words for the reference line: the wall marked on the map (A→B), or a shadow from the Sun mode. */
+const SHADOW_AXES = { forward: 'straight along the shadow (away from the sun)', right: 'to the right of the shadow (90°)', back: 'straight back toward the sun', left: 'to the left of the shadow (90°)' };
+const isShadow = (res) => res && res.kind === 'shadow';
+const axisLabel = (res, ax) => isShadow(res) ? SHADOW_AXES[ax.id] : ax.label;
+let mapTab = 'diagram';        // the tab last used for map results
+
 function showTriangle(res) {
   res = res || R;
   if (!res) { showToast('Mark your spot and both reference points first.'); return; }
   diagRes = res; triRotation = 0; triView.s = 1; triView.x = triView.y = 0;
-  setTriTab(triTab); openModal('triangleModal');
+  setTriTab(isShadow(res) ? 'floor' : mapTab); openModal('triangleModal');
 }
 function setTriTab(tab) {
-  triTab = tab;
+  triTab = tab; if (!isShadow(diagRes)) mapTab = tab;
+  $('tri-sub').textContent = isShadow(diagRes) ? 'Face along the shadow, away from the sun, then turn to face the Qibla' : 'Face point A → B, then turn to face the Qibla';
+  $('tri-leg-ref').textContent = isShadow(diagRes) ? 'Shadow line' : 'Reference (A → B)';
   document.querySelectorAll('#tri-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   $('tab-diagram').classList.toggle('hidden', tab !== 'diagram');
   $('tab-floor').classList.toggle('hidden', tab !== 'floor');
@@ -1527,6 +1656,9 @@ function redrawTri() {
   $('zoom-chip').textContent = triView.s.toFixed(1) + '×';
 }
 function descHTML(res) {
+  if (isShadow(res)) return `Face along the <b>shadow</b>, away from the sun.<br>
+    Turn <b>${fmt1(res.turn)}° to the ${res.dir}</b> from that direction.<br>
+    You're now facing the <span class="qibla-label">Qibla</span>. (Shadow at ${sunWhen(res.t)})`;
   return `Face the direction from point <b>A</b> to point <b>B</b> — that's your reference.<br>
     Turn <b>${fmt1(res.turn)}° to the ${res.dir}</b> from that direction.<br>
     You're now facing the <span class="qibla-label">Qibla</span>.`;
@@ -1598,7 +1730,7 @@ function renderFloorOnCanvas(canvas, rotation, res, info, view) {
   if (!fwd) {
     line(O, refTip, 'rgba(181,84,42,.55)', 3, [8, 6]);
     { const A = m(O), B = m(refTip); drawArrowhead(ctx, A[0], A[1], B[0], B[1], px(10), 'rgba(181,84,42,.7)'); }
-    label('A → B (wall)', { x: refTip.x, y: refTip.y }, 0, -14, '#B5542A', 11);
+    label(isShadow(res) ? 'Shadow' : 'A → B (wall)', { x: refTip.x, y: refTip.y }, 0, -14, '#B5542A', 11);
   }
   // base, offset, hypotenuse
   line(O, P, '#1E4B47', 4.5);
@@ -1621,7 +1753,7 @@ function renderFloorOnCanvas(canvas, rotation, res, info, view) {
   const outN = (a, b, d) => { const dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1; let nx = -dy / n, ny = dx / n; const md = mid(a, b); if (nx * (md.x - cen.x) + ny * (md.y - cen.y) < 0) { nx = -nx; ny = -ny; } return [nx * d, -ny * d]; };
   const out = (p, d) => { const dx = p.x - cen.x, dy = p.y - cen.y, n = Math.hypot(dx, dy) || 1; return [dx / n * d, -dy / n * d]; };
   const o1 = outN(O, P, side !== 0 ? 26 : 22); label(fmtLen(L), mid(O, P), o1[0], o1[1], '#1E4B47');
-  if (fwd) label('along A → B', mid(O, P), o1[0], o1[1] + 15, '#B5542A', 10.5, true);
+  if (fwd) label(isShadow(res) ? 'along shadow' : 'along A → B', mid(O, P), o1[0], o1[1] + 15, '#B5542A', 10.5, true);
   if (side !== 0) {
     const o2 = outN(P, Qp, 30); label(fmtLen(g.offset), mid(P, Qp), o2[0], o2[1], '#1E4B47');
     const o3 = outN(O, Qp, 30); label(fmtLen(g.hyp), mid(O, Qp), o3[0], o3[1], '#8a6d1d');
@@ -1634,9 +1766,10 @@ function floorHTML(res, info) {
   const objName = objLabel();
   const ax = g.axis; const sideTxt = g.side === 'right' ? 'to the right' : 'to the left';
   const flat = Math.abs(g.delta) < 0.3;
-  let h = `<div class="note"><b>Why this works:</b> a bigger real-world triangle is easier to line up than a phone screen. You only need one straight edge (your wall/line A→B), one length (your ${esc(objName)}), and one sideways measurement.</div>`;
+  let h = `<div class="note"><b>Why this works:</b> a bigger real-world triangle is easier to line up than a phone screen. You only need one straight edge (${isShadow(res) ? 'the shadow line' : 'your wall/line A→B'}), one length (your ${esc(objName)}), and one sideways measurement.</div>`;
   h += '<ol class="steps-list">';
-  h += `<li>Stand on your prayer spot (<b>YOU</b>). Line up your ${esc(objName)} with the wall / reference line so it points <b>${ax.label}</b>. Its far end is point <b>P</b> — that is <b>${fmtLen(L)}</b> from you.</li>`;
+  if (isShadow(res)) h += `<li>Mark the shadow line on the floor <b>now</b>, from the foot of the stick (<b>YOU</b>). The shadow keeps moving, so use the mark from here on.</li>`;
+  h += `<li>${isShadow(res) ? `Lay your ${esc(objName)} from <b>YOU</b>` : `Stand on your prayer spot (<b>YOU</b>). Line up your ${esc(objName)} with the wall / reference line`} so it points <b>${axisLabel(res, ax)}</b>. Its far end is point <b>P</b> — that is <b>${fmtLen(L)}</b> from you.</li>`;
   if (flat) h += `<li>Qibla is only <b>${fmt1(Math.abs(g.delta))}°</b> off that direction — <b>no sideways step needed.</b> The ${esc(objName)} <i>is</i> your Qibla line.</li>`;
   else {
     h += `<li>At <b>P</b>, turn a right angle (square a book, phone corner or card) and measure <b>${fmtLen(g.offset)}</b> <b>${sideTxt}</b> of that line. Mark <b>Q</b>.</li>`;
@@ -1651,7 +1784,7 @@ function floorHTML(res, info) {
   }
   const e1 = Q.lateralErrorDeg(1, L), e1b = Q.lateralErrorDeg(1, 200);
   h += `<div class="note ${L < 60 ? 'warn' : ''}"><b>Precision:</b> a 1 cm slip at the end of a ${fmtLen(L)} base tilts the line by about <b>${e1.toFixed(2)}°</b>` + (L < 190 ? ` (a 2 m base: ${e1b.toFixed(2)}°)` : '') + `. Longer base = more forgiving.${L < 60 ? ' Try the prayer mat or 1–2 m for better accuracy.' : ''}</div>`;
-  h += `<div class="note">${g.axis.id === 'forward' ? '' : 'The nearest right-angle direction was chosen so the sideways step is never more than the base (≤ 45° offset). '}The wall line must match the A→B line you marked on the map — if the wall is not straight, use a taut string instead.</div>`;
+  h += `<div class="note">${g.axis.id === 'forward' ? '' : 'The nearest right-angle direction was chosen so the sideways step is never more than the base (≤ 45° offset). '}${isShadow(res) ? `These numbers are for the shadow at <b>${sunWhen(res.t)}</b>. If you mark it more than a few minutes later, start again from the Sun screen.` : 'The wall line must match the A→B line you marked on the map — if the wall is not straight, use a taut string instead.'}</div>`;
   return h;
 }
 
@@ -1740,6 +1873,7 @@ const Cmp = {
 
 /* ---------- lifecycle ---------- */
 function compassEnter() {
+  $('loc-home').prepend($('loc-card'));       // shared with the Sun view
   buildTolChips(); fillCityList();
   if (!Loc.lat) initLocation();
   drawDialStatic(); updateDeclUI();
@@ -1840,7 +1974,7 @@ function setLocation({ lat, lng, acc = null, name = null, source = 'manual' }) {
   $('loc-sub').textContent = lat.toFixed(4) + ', ' + lng.toFixed(4) + ' · ' + srcTxt;
   $('loc-edit').classList.add('hidden');
   updateDeclUI(); drawDialStatic();
-  if (source !== 'saved' && mode === 'compass' && !Loc._quiet) {/* silent */ }
+  if (mode === 'sun') sunTick();
 }
 function initLocation() {
   if (R && R.you) { setLocation({ ...R.you, source: 'map', name: youPlaceName || null }); }
@@ -1957,8 +2091,7 @@ function wedgePath(a0, a1, r0, r1) {
   const large = (a1 - a0) > 180 ? 1 : 0;
   return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r1} ${r1} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L${x2.toFixed(2)} ${y2.toFixed(2)} A${r0} ${r0} 0 ${large} 0 ${x3.toFixed(2)} ${y3.toFixed(2)} Z`;
 }
-function drawDialStatic() {
-  const g = $('dial-rot'); if (!g) return;
+function dialFace() {
   let s = '';
   for (let a = 0; a < 360; a += 5) {
     const major = a % 30 === 0, mid = a % 10 === 0;
@@ -1967,12 +2100,18 @@ function drawDialStatic() {
   }
   [['N', 0, '#E4C878'], ['E', 90, '#F4EFE4'], ['S', 180, '#F4EFE4'], ['W', 270, '#F4EFE4']].forEach(([t, a, c]) => { const [x, y] = polar(104, a); s += `<text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" font-size="${t === 'N' ? 17 : 14}" font-weight="700" fill="${c}" font-family="Inter,sans-serif">${t}</text>`; });
   for (let a = 30; a < 360; a += 30) { if (a % 90 === 0) continue; const [x, y] = polar(104, a); s += `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="9" fill="rgba(244,239,228,.6)" font-family="IBM Plex Mono,monospace">${a}</text>`; }
+  return s;
+}
+const kaabaMark = (q) => `<g transform="rotate(${q.toFixed(2)} 150 150)"><rect x="141" y="-6" width="18" height="18" rx="3" fill="#10202B" stroke="#E4C878" stroke-width="1.8"/><rect x="141" y="1.5" width="18" height="3.5" fill="#E4C878"/></g>`;
+function drawDialStatic() {
+  const g = $('dial-rot'); if (!g) return;
+  let s = dialFace();
   if (Geo) {
     const q = qiblaTrue, tol = S.tol, mn = -(Geo.decl);
     s += `<path d="${wedgePath(q - tol, q + tol, 112, 142)}" fill="#C9A24B" fill-opacity=".42" stroke="#E4C878" stroke-width="1"/>`;
     const [lx, ly] = polar(20, q), [mx, my] = polar(100, q); s += `<line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#E4C878" stroke-width="1.4" stroke-dasharray="4 4" opacity=".8"/>`;
     // Kaaba marker (outside the ring)
-    s += `<g transform="rotate(${q.toFixed(2)} 150 150)"><rect x="141" y="-6" width="18" height="18" rx="3" fill="#10202B" stroke="#E4C878" stroke-width="1.8"/><rect x="141" y="1.5" width="18" height="3.5" fill="#E4C878"/></g>`;
+    s += kaabaMark(q);
     // magnetic north tick (what an uncorrected compass calls "N")
     const [ax, ay] = polar(124, mn), [bx, by] = polar(146, mn); s += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#6FB1FF" stroke-width="2.4"/>`;
     const [tx, ty] = polar(116, mn); s += `<text x="${tx.toFixed(1)}" y="${(ty + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="#6FB1FF" font-family="IBM Plex Mono,monospace">MN</text>`;
@@ -2117,6 +2256,120 @@ function startDemo() {
 }
 function stopDemo() { clearInterval(Cmp.simTimer); Cmp.simTimer = 0; Cmp.sim = false; Cmp.sInit = false; Cmp.win = []; Cmp.field = null; Cmp.relSeen = false; $('demo-card').classList.add('hidden'); if (mode === 'compass') compassEnter(); }
 
+/* ================= SUN METHOD ================= */
+// manual: chosen time (ms) or null = live clock.  saved: a History entry being viewed, or null.
+const Sun = { timer: 0, manual: null, saved: null, res: null, planKey: '' };
+const sunPlace = () => Sun.saved ? { ...Sun.saved.loc, name: Sun.saved.place } : Loc.lat != null ? { lat: Loc.lat, lng: Loc.lng, name: Loc.name } : null;
+const sunNow = () => Sun.saved ? Sun.saved.t : Sun.manual != null ? Sun.manual : Date.now();
+const clockTxt = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+function sunWhen(t) {
+  const d = new Date(t), now = new Date();
+  if (d.toDateString() === now.toDateString()) return 'today ' + clockTxt(t);
+  return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' }) + ', ' + clockTxt(t);
+}
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+function sunEnter() {
+  $('sun-col').prepend($('loc-card')); fillCityList();
+  if (Loc.lat == null) initLocation();
+  sunTick(); clearInterval(Sun.timer); Sun.timer = setInterval(sunTick, 1000);
+}
+function sunLeave() { clearInterval(Sun.timer); Sun.timer = 0; Sun.saved = null; }
+
+/** Everything the screen shows for one place and time. */
+function sunCompute(p, t) {
+  const s = Q.sunPosition(t, p.lat, p.lng), qibla = Q.qiblaFrom(p.lat, p.lng), shadowAz = Q.norm360(s.az + 180);
+  return { t, lat: p.lat, lng: p.lng, place: p.name, qibla, sunAz: s.az, sunEl: Q.apparentElevation(s.el), shadowAz, sun: Q.computeTurn(qibla, s.az), shadow: Q.computeTurn(qibla, shadowAz) };
+}
+function sunTick() {
+  if (mode !== 'sun') return;
+  const p = sunPlace(), t = sunNow(), r = p && sunCompute(p, t), q = r && Q.sunQuality(r.sunEl);
+  const usable = !!r && q !== 'night' && q !== 'overhead';
+  Sun.res = usable ? r : null;
+  $('loc-card').classList.toggle('hidden', !!Sun.saved); $('sun-time-card').classList.toggle('hidden', !!Sun.saved); $('sun-save').classList.toggle('hidden', !!Sun.saved);
+  // not-live banner
+  $('sun-banner').classList.toggle('hidden', !Sun.saved && Sun.manual == null);
+  if (Sun.saved) $('sun-banner-text').textContent = 'Saved reading: ' + (Sun.saved.place || '') + ', ' + sunWhen(t);
+  else if (Sun.manual != null) $('sun-banner-text').textContent = 'Not live. Showing ' + sunWhen(t);
+  // message
+  const msg = !r ? 'Set your location to begin.' : { night: 'The sun is below the horizon. Try again in daylight.', low: 'The sun is very low and the air bends its light. Fine for direction, slightly less exact.', high: 'The sun is nearly overhead. Shadows are short and hard to read.', overhead: 'The sun is overhead, so it gives no usable direction. Try again later.' }[q];
+  $('sun-msg').classList.toggle('hidden', !msg); $('sun-msg').className = (msg ? '' : 'hidden') + (q === 'night' || !r ? ' night' : ''); $('sun-msg').textContent = msg || '';
+  // answers
+  $('sun-ans').classList.toggle('hidden', !usable);
+  if (usable) [['sun', r.sun], ['sha', r.shadow]].forEach(([id, a]) => { $(id + '-turn').textContent = fmt1(a.turn) + '°'; $(id + '-dir').textContent = a.turn < 0.05 ? 'already facing it' : a.turn > 179.95 ? 'all the way around' : 'to the ' + a.dir.toLowerCase(); });
+  $('sun-floor').disabled = $('sun-save').disabled = !usable;
+  $('sun-az').textContent = r ? fmt1(r.sunAz) + '°' : '--'; $('sun-el').textContent = r ? fmt1(r.sunEl).replace('-', '−') + '°' : '--'; $('sun-qibla').textContent = r ? fmt1(r.qibla) + '°' : '--';
+  $('sun-clock').textContent = Sun.manual != null ? 'set manually' : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  drawSunDial(r, usable);
+  // sensitivity to clock and location mistakes, right now
+  if (usable) {
+    const az = (dt, dLat, dLng) => Q.sunPosition(t + dt, p.lat + dLat, p.lng + dLng).az, dl = 0.09, dg = 0.09 / Math.max(0.05, Math.cos(toRad(p.lat)));
+    const turnAt = (a, b) => Q.qiblaFrom(p.lat + a, p.lng + b) - az(0, a, b);
+    $('err-clock').textContent = '±' + Math.max(0.1, Math.abs(Q.sdiff(az(30000, 0, 0), az(-30000, 0, 0)))).toFixed(1) + '°';
+    $('err-loc').textContent = '±' + Math.max(0.1, ...[[dl, 0], [-dl, 0], [0, dg], [0, -dg]].map(([a, b]) => Math.abs(Q.sdiff(turnAt(a, b), turnAt(0, 0))))).toFixed(1) + '°';
+  } else $('err-clock').textContent = $('err-loc').textContent = '--';
+  sunPlan(p, t);
+}
+function drawSunDial(r, usable) {
+  let s = '<svg viewBox="0 0 300 300" role="img" aria-label="Sun, shadow and Qibla directions, north up"><defs><radialGradient id="sunBg"><stop offset="0%" stop-color="#1d3a4b"/><stop offset="100%" stop-color="#0f202b"/></radialGradient></defs><circle cx="150" cy="150" r="146" fill="url(#sunBg)" stroke="#C9A24B" stroke-opacity=".55" stroke-width="1.5"/>' + dialFace();
+  const ray = (r0, r1, a, c, w, dash) => { const [x1, y1] = polar(r0, a), [x2, y2] = polar(r1, a); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`; };
+  if (r) {
+    if (usable) {
+      s += ray(0, 86, r.shadowAz, '#9FB9C8', 7) + ray(0, 66, r.sunAz, '#F0803C', 2, '3 4');
+      // turn arc, from the sun to the Qibla
+      const R0 = 34, [ax, ay] = polar(R0, r.sunAz), [bx, by] = polar(R0, r.qibla), right = r.sun.dir === 'Right';
+      if (r.sun.turn > 1) s += `<path d="M${ax.toFixed(2)} ${ay.toFixed(2)} A${R0} ${R0} 0 0 ${right ? 1 : 0} ${bx.toFixed(2)} ${by.toFixed(2)}" fill="none" stroke="#F4EFE4" stroke-width="2"/>`;
+      if (r.sun.turn > 12) { const [tx, ty] = polar(53, r.sunAz + r.sun.signed / 2); s += `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="#F4EFE4" stroke="#152a37" stroke-width="4" paint-order="stroke" font-family="IBM Plex Mono,monospace">${Math.round(r.sun.turn)}°</text>`; }
+    }
+    s += ray(0, 138, r.qibla, '#E4C878', 3) + kaabaMark(r.qibla);
+    if (usable) { const [x, y] = polar(78, r.sunAz); for (let a = 0; a < 360; a += 45) s += `<line x1="${(x + 12 * Math.sin(toRad(a))).toFixed(1)}" y1="${(y - 12 * Math.cos(toRad(a))).toFixed(1)}" x2="${(x + 16 * Math.sin(toRad(a))).toFixed(1)}" y2="${(y - 16 * Math.cos(toRad(a))).toFixed(1)}" stroke="#F0803C" stroke-width="2.4" stroke-linecap="round"/>`; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#F0803C"/>`; }
+  }
+  $('sun-dial').innerHTML = s + '<circle cx="150" cy="150" r="5" fill="#F4EFE4" stroke="#10202B" stroke-width="1.5"/></svg>';
+}
+/** Planning card. Recomputed only when the place or the day changes. */
+function sunPlan(p, t) {
+  if (!p) return;
+  const HOUR = 3600000, phone = -new Date(t).getTimezoneOffset() / 60, solar = p.lng / 15;
+  const apart = Math.abs(Q.sdiff((phone - solar) * 15, 0)) / 15 > 4;      // place is far outside the phone's time zone
+  const d = new Date(t);
+  let t0, t1;
+  if (apart) { t0 = (Math.floor((t / HOUR + solar) / 24) * 24 - solar) * HOUR; t1 = t0 + 24 * HOUR; }
+  else { t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); t1 = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(); }
+  const [k0] = Sun.kaaba && Sun.kaaba.from <= t && Sun.kaaba.times[0] > t ? Sun.kaaba.times : (Sun.kaaba = { from: t, times: Q.sunOverKaaba(t, 1) }).times;
+  const key = [p.lat, p.lng, t0, k0, phone].join(); if (key === Sun.planKey) return; Sun.planKey = key;
+  const qibla = Q.qiblaFrom(p.lat, p.lng);
+  const show = (id, target) => { const l = Q.sunAzimuthTimes(p.lat, p.lng, target, t0, t1); $(id).textContent = l.length ? l.map(x => apart ? cap(sunWhen(x)) : clockTxt(x)).join(', ') : 'not that day'; };
+  show('plan-sun', qibla); show('plan-sha', Q.norm360(qibla + 180));
+  $('sun-plan-day').textContent = d.toDateString() === new Date().toDateString() ? 'today' : d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+  $('plan-kaaba').textContent = cap(sunWhen(k0)) + (Q.sunPosition(k0, p.lat, p.lng).el > 0 ? ' · sun is up here' : ' · sun is down here');
+  $('plan-tz').textContent = 'Times use this phone’s time zone.' + (apart ? ' This place is in a different one, so its local time differs.' : '');
+}
+function sunText(e) {
+  const q = Q.qiblaFrom(e.lat, e.lng), a = Q.computeTurn(q, e.sunAz), b = Q.computeTurn(q, Q.norm360(e.sunAz + 180));
+  return `${APP_NAME} — Qibla ${fmt1(q)}° from true north${e.place ? ` (${e.place})` : ''}\nSun at ${fmt1(e.sunAz)}°, ${sunWhen(e.t)}\nFace the sun, then turn ${fmt1(a.turn)}° to the ${a.dir}\nOr face along the shadow, then turn ${fmt1(b.turn)}° to the ${b.dir}`;
+}
+function sunFloor() {
+  const r = Sun.res; if (!r) return;
+  showTriangle({ kind: 'shadow', t: r.t, place: r.place, lat: r.lat, lng: r.lng, qibla: r.qibla, ref: r.shadowAz, turn: r.shadow.turn, dir: r.shadow.dir, signed: r.shadow.signed });
+}
+function saveSun() {
+  const r = Sun.res; if (!r) return; const now = Date.now();
+  addHistory({ id: uid(), method: 'sun', createdAt: now, updatedAt: now, t: r.t, place: r.place, loc: { lat: r.lat, lng: r.lng }, qibla: r.qibla, sunAz: r.sunAz, sunEl: r.sunEl, turn: r.sun.turn, dir: r.sun.dir, signed: r.sun.signed, shTurn: r.shadow.turn, shDir: r.shadow.dir });
+  showToast('Saved to History.');
+}
+function openSunEntry(e) { closeModal('historyModal'); setMode('sun'); Sun.saved = e; sunTick(); $('sun-view').scrollTop = 0; }
+function setSunManual(t) {
+  Sun.manual = t; $('sun-manual').classList.toggle('hidden', t != null); $('sun-time-row').classList.toggle('hidden', t == null);
+  sunTick();
+}
+function wireSun() {
+  $('sun-floor').onclick = sunFloor; $('sun-save').onclick = saveSun;
+  $('sun-live').onclick = () => { Sun.saved = null; setSunManual(null); };
+  $('sun-now').onclick = () => setSunManual(null);
+  $('sun-manual').onclick = () => { const t = Math.floor(Date.now() / 60000) * 60000; $('sun-time').value = new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 16); setSunManual(t); };
+  $('sun-time').addEventListener('input', (e) => { const t = new Date(e.target.value).getTime(); if (!isNaN(t)) setSunManual(t); });
+}
+
 /* ================= HISTORY ================= */
 function loadHistory() { const l = store.get('qf_history_v1', []); return Array.isArray(l) ? l : []; }
 function addHistory(entry) { const l = loadHistory(); Q.upsertHistory(l, entry, 200); store.set('qf_history_v1', l); if ($('historyModal').classList.contains('open')) renderHistory(); }
@@ -2125,10 +2378,11 @@ function openHistory() { renderHistory(); openModal('historyModal'); }
 function fmtDate(t) { const d = new Date(t); const today = new Date(); const same = d.toDateString() === today.toDateString(); return same ? 'Today ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
 function renderHistory() {
   const l = loadHistory(); const box = $('hist-list');
-  if (!l.length) { box.innerHTML = '<div class="empty">Nothing saved yet.<br>Completed map measurements and compass tests appear here automatically.</div>'; return; }
+  if (!l.length) { box.innerHTML = '<div class="empty">Nothing saved yet.<br>Completed map measurements and compass tests appear here automatically. Sun readings appear when you save them.</div>'; return; }
   box.innerHTML = l.map(e => {
-    const top = `<div class="hist-top"><div class="hist-place"><span class="tag ${e.method}">${e.method === 'map' ? 'Map' : 'Compass'}</span>${esc(e.place || '')}</div><div class="hist-date">${fmtDate(e.updatedAt)}</div></div>`;
+    const top = `<div class="hist-top"><div class="hist-place"><span class="tag ${e.method}">${{ map: 'Map', sun: 'Sun' }[e.method] || 'Compass'}</span>${esc(e.place || '')}</div><div class="hist-date">${fmtDate(e.updatedAt)}</div></div>`;
     if (e.method === 'map') return `<div class="hist-item" data-id="${e.id}">${top}<div class="hist-body">Qibla ${fmt1(e.qibla)}° · Ref ${fmt1(e.ref)}°<br>Turn <b>${fmt1(e.turn)}° ${e.dir}</b>${e.unc != null ? ' · ±' + fmt1(e.unc) + '°' : ''}${e.dAB ? ' · A–B ' + fmtDist(e.dAB) : ''}</div><div class="hist-actions"><button class="btn btn-outline btn-sm" data-a="diagram">Diagram</button><button class="btn btn-outline btn-sm" data-a="open">Open on map</button><button class="btn btn-outline btn-sm" data-a="copy">Copy</button><button class="btn btn-outline btn-sm" data-a="del">Delete</button></div></div>`;
+    if (e.method === 'sun') return `<div class="hist-item" data-id="${e.id}">${top}<div class="hist-body">Qibla ${fmt1(e.qibla)}° · Sun ${fmt1(e.sunAz)}°, ${fmt1(e.sunEl)}° high<br>From the sun: <b>${fmt1(e.turn)}° ${e.dir}</b><br>From the shadow: <b>${fmt1(e.shTurn)}° ${e.shDir}</b><br>For ${sunWhen(e.t)}</div><div class="hist-actions"><button class="btn btn-outline btn-sm" data-a="sun">Open in Sun</button><button class="btn btn-outline btn-sm" data-a="copy">Copy</button><button class="btn btn-outline btn-sm" data-a="del">Delete</button></div></div>`;
     const vtxt = { inside: '✔ inside sector', borderline: '◐ borderline', outside: '✖ outside' }[e.verdict] || '';
     return `<div class="hist-item" data-id="${e.id}">${top}<div class="hist-body">Qibla ${fmt1(e.qibla)}° · measured ${fmt1(e.heading)}°<br>σ ${fmt1(e.sigma)}° · ±${fmt1(e.unc)}° · ±${e.tol}° sector · ${vtxt}<br>Reliability ${e.score}/100${e.gyroSd != null ? ' · distortion σ ' + fmt1(e.gyroSd) + '°' : ''} · decl ${e.decl >= 0 ? '+' : '−'}${Math.abs(e.decl).toFixed(1)}°</div><div class="hist-actions"><button class="btn btn-outline btn-sm" data-a="copy">Copy</button><button class="btn btn-outline btn-sm" data-a="del">Delete</button></div></div>`;
   }).join('');
@@ -2138,6 +2392,8 @@ function historyAction(id, a) {
   if (a === 'del') return deleteHistory(id);
   if (a === 'diagram') { const res = { qibla: e.qibla, ref: e.ref, turn: e.turn, dir: e.dir, signed: e.signed != null ? e.signed : (e.dir === 'Right' ? e.turn : -e.turn) }; closeModal('historyModal'); return showTriangle(res); }
   if (a === 'open') return openHistoryOnMap(e);
+  if (a === 'sun') return openSunEntry(e);
+  if (a === 'copy' && e.method === 'sun') return copyText(sunText({ ...e, lat: e.loc.lat, lng: e.loc.lng }));
   if (a === 'copy') return copyText(e.method === 'map' ? resultText(e, e.place) : `${APP_NAME} compass test — ${e.place}\nQibla ${fmt1(e.qibla)}°, measured ${fmt1(e.heading)}° (σ ${fmt1(e.sigma)}°, ±${fmt1(e.unc)}°), reliability ${e.score}/100`);
 }
 
@@ -2180,7 +2436,7 @@ async function refreshOfflineStatus() {
   let t = '';
   if (location.protocol === 'file:') t = '⚠ Opened as a local file. Offline mode, install and compass sensors need the app hosted on https (see the README).';
   else if (!('serviceWorker' in navigator)) t = 'This browser can’t cache apps for offline use.';
-  else if (navigator.serviceWorker.controller) t = '✔ Ready offline: app, compass, declination, history. The Google map still needs internet.';
+  else if (navigator.serviceWorker.controller) t = '✔ Ready offline: app, compass, sun, declination, history. The Google map still needs internet.';
   else t = 'Caching… reload once while online to finish setting up offline mode.';
   el.textContent = t;
 }
@@ -2209,7 +2465,7 @@ function wireUI() {
   $('tri-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTriTab(b.dataset.tab); });
   $('tri-rot-l').onclick = () => { triRotation -= 90; redrawTri(); }; $('tri-rot-r').onclick = () => { triRotation += 90; redrawTri(); };
   $('tri-reset').onclick = () => { triView.s = 1; triView.x = triView.y = 0; redrawTri(); };
-  $('tri-copy').onclick = () => { const r = diagRes; if (!r) return; let t = resultText(r, r === R ? youPlaceName : null); if (triTab === 'floor') { const i = floorInfo(r); t += `\nFloor method: base ${fmtLen(i.L)} ${i.g.axis.label}, then ${fmtLen(i.g.offset)} ${i.g.side === 'none' ? '' : i.g.side} at 90°; line to that point is the Qibla (${fmtLen(i.g.hyp)}).`; } copyText(t); };
+  $('tri-copy').onclick = () => { const r = diagRes; if (!r) return; let t = resultText(r, r === R ? youPlaceName : null); if (triTab === 'floor') { const i = floorInfo(r); t += `\nFloor method: base ${fmtLen(i.L)} ${axisLabel(r, i.g.axis)}, then ${fmtLen(i.g.offset)} ${i.g.side === 'none' ? '' : i.g.side} at 90°; line to that point is the Qibla (${fmtLen(i.g.hyp)}).`; } copyText(t); };
   $('tri-print').onclick = openPrintModal;
   $('obj-chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; S.baseObj = b.dataset.o; saveSettings(); buildObjChips(); redrawTri(); });
   $('custom-len').oninput = (e) => { S.customLen = +e.target.value || 100; saveSettings(); redrawTri(); };
@@ -2231,6 +2487,7 @@ function wireUI() {
   $('btn-compare-run').onclick = compareWithMap; $('btn-cal-apply').onclick = applyCal;
   $('btn-cal-clear').onclick = () => { Cmp.cal = null; store.del('qf_cal'); updateCalUI(); };
   $('sim-heading').addEventListener('input', () => { });
+  wireSun();
   updateCalUI();
   wireSearch();
 }
@@ -2238,10 +2495,10 @@ function wireUI() {
 /* ================= BOOT ================= */
 (function boot() {
   wireUI(); positionOverlays(); registerSW();
-  // deep link:  ?mode=compass
+  // deep link:  ?mode=compass  or  ?mode=sun
   const qp = new URLSearchParams(location.search); const want = qp.get('mode') || store.get('qf_mode', 'map');
-  setMode(want === 'compass' ? 'compass' : 'map');
-  if (want !== 'compass') loadMaps();
+  setMode(want === 'compass' || want === 'sun' ? want : 'map');
+  if (mode === 'map') loadMaps();
   window.__qf = { Q, S, get R() { return R; }, Cmp, Loc, setMode, showTriangle, redrawTri, floorInfo, renderHistory, loadHistory }; // handy for debugging
 })();
 
