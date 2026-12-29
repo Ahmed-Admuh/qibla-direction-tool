@@ -1,0 +1,16 @@
+{
+  "name": "Qibla Finder",
+  "short_name": "Qibla",
+  "description": "Find the Qibla with satellite maps and a reliability-checked compass. Works offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10202B",
+  "theme_color": "#10202B",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
