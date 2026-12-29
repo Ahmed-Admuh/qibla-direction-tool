@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <title>Qibla Finder</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#10202B">
+<meta name="theme-color" content="#FAF7F0">
 <meta name="description" content="Find the Qibla with satellite maps and a reliability-checked compass. Works offline.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='17' fill='%2310202B'/%3E%3Ccircle cx='17' cy='17' r='14.5' stroke='%23C9A24B' stroke-width='1.6' fill='none'/%3E%3Cpath d='M17 5 L19.3 14.7 L29 17 L19.3 19.3 L17 29 L14.7 19.3 L5 17 L14.7 14.7 Z' fill='%23C9A24B'/%3E%3Ccircle cx='17' cy='17' r='2.2' fill='%23F4EFE4'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -29,11 +29,14 @@
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }
+html, body { width: 100%; height: var(--app-h, 100%); margin: 0; padding: 0; overflow: hidden; }
 body { font-family: var(--font-body); background: var(--navy); color: var(--ivory); overscroll-behavior: none; position: fixed; inset: 0; }
 button { font-family: inherit; }
 .hidden { display: none !important; }
-#app { position: absolute; inset: 0; }
+#app { position: absolute; inset: 0; height: var(--app-h, auto); }
+/* installed app: one solid cream surface from the status bar down, no see-through header */
+html.installed, .installed body { background: #FAF7F0; }
+.installed #topbar, .installed #search-wrap { background: #FAF7F0; backdrop-filter: none; -webkit-backdrop-filter: none; }
 #map { position: absolute; inset: 0; z-index: 1; background: #0c1820; }
 
 /* ---------- Header ---------- */
@@ -87,14 +90,14 @@ body.offline #net-badge { display: inline-block; }
 body.mode-compass .tb-sub, body.mode-sun .tb-sub { display: none; }
 
 /* ---------- Map overlays ---------- */
-#maptype-control { position: absolute; bottom: 24px; left: 16px; z-index: 10; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.28); overflow: hidden; user-select: none; }
+#maptype-control { position: absolute; bottom: calc(24px + var(--sab)); left: 16px; z-index: 10; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.28); overflow: hidden; user-select: none; }
 .mt-tabs { display: flex; }
 .mt-tab { border: none; background: #fff; padding: 9px 16px; font-size: 13px; font-weight: 500; color: #444; cursor: pointer; border-bottom: 3px solid transparent; }
 .mt-tab:hover { background: #f5f5f5; }
 .mt-tab.active { color: #111; font-weight: 700; border-bottom-color: var(--gold); }
 .mt-overlay { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-top: 1px solid #eee; font-size: 12.5px; color: #333; cursor: pointer; }
 .mt-overlay input { margin: 0; accent-color: var(--gold); }
-#fab-stack { position: absolute; right: 14px; bottom: 24px; z-index: 12; display: flex; flex-direction: column; gap: 10px; }
+#fab-stack { position: absolute; right: 14px; bottom: calc(24px + var(--sab)); z-index: 12; display: flex; flex-direction: column; gap: 10px; }
 .fab { width: 48px; height: 48px; border-radius: 50%; border: none; background: #fff; color: var(--navy); box-shadow: 0 2px 10px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .15s; }
 .fab:hover { transform: scale(1.06); }
 .fab:active { transform: scale(.96); }
@@ -152,10 +155,10 @@ body.mode-compass .tb-sub, body.mode-sun .tb-sub { display: none; }
 .text-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,162,75,.25); }
 
 /* ---------- Modals & sheets ---------- */
-.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(10,18,24,.74); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 1000; padding: 14px; }
+.modal-overlay { display: none; position: fixed; inset: 0; height: var(--app-h, auto); background: rgba(10,18,24,.74); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 1000; padding: calc(14px + var(--sat)) 14px calc(14px + var(--sab)); }
 .modal-overlay.open { display: flex; }
 #printModal { z-index: 1100; }
-.modal-card { background: var(--ivory); color: var(--ink); padding: 22px 22px 18px; border-radius: 16px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.4); max-width: 96vw; width: 480px; max-height: 92vh; overflow-y: auto; border: 1px solid rgba(201,162,75,.5); position: relative; overscroll-behavior: contain; }
+.modal-card { background: var(--ivory); color: var(--ink); padding: 22px 22px 18px; border-radius: 16px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.4); max-width: 96vw; width: 480px; max-height: min(92vh, 100%); overflow-y: auto; border: 1px solid rgba(201,162,75,.5); position: relative; overscroll-behavior: contain; }
 .modal-card.wide { width: 560px; text-align: left; }
 .modal-card h3 { font-family: var(--font-display); color: var(--navy); margin: 0 0 4px; font-size: 21px; }
 .modal-card .subtitle { font-size: 12px; color: #7a7568; margin-bottom: 12px; letter-spacing: .2px; }
@@ -967,7 +970,7 @@ const QCore = (function () {
 
 /* ================= CONFIG ================= */
 const APP_NAME = 'Qibla Finder';          // ← rename the whole app here (see name ideas in the chat)
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 // Google Maps JavaScript API key, used only for the Map method. Public by design:
 // keep it restricted to this site's address (HTTP referrers) in Google Cloud.
 const GOOGLE_MAPS_API_KEY = 'AIzaSyAGYwat-nNieFdO2tW8KxQWC1VdXfJZGs4';
@@ -1012,7 +1015,18 @@ function showToast(msg, opts = {}) {
 function setHint(text) { $('hint').textContent = text; $('hint').title = text; }
 
 /* ================= layout ================= */
+if (navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('installed');
+/** iOS bug: an installed app drawn under the status bar gets a page that is too short by exactly the
+    status-bar height, leaving a strip at the bottom. Measure it and use the full screen height instead. */
+function fixAppHeight() {
+  if (!navigator.standalone) return;
+  const root = document.documentElement; root.style.removeProperty('--app-h');
+  const sat = parseFloat(getComputedStyle(root).getPropertyValue('--sat')) || 0, h = $('app').offsetHeight;
+  const missing = screen.height - h;
+  if (h > window.innerWidth && missing > 0 && missing <= sat + 2) root.style.setProperty('--app-h', screen.height + 'px');
+}
 function positionOverlays() {
+  fixAppHeight();
   const h = $('topbar').offsetHeight;
   document.documentElement.style.setProperty('--hdr', h + 'px');
   // the locate button sits above the stat card / dock on phones
@@ -1020,11 +1034,13 @@ function positionOverlays() {
   if (isMobile()) {
     const card = $('stat-card');
     const cardVisible = !card.classList.contains('hidden-card');
-    const topOf = cardVisible ? (window.innerHeight - card.getBoundingClientRect().top) : (window.innerHeight - $('dock').getBoundingClientRect().top);
+    const full = $('app').offsetHeight;
+    const topOf = cardVisible ? (full - card.getBoundingClientRect().top) : (full - $('dock').getBoundingClientRect().top);
     fab.style.bottom = Math.round(topOf + 12) + 'px';
     $('toast').style.bottom = Math.round(topOf + 14) + 'px';
   } else { fab.style.bottom = ''; $('toast').style.bottom = ''; }
 }
+['pageshow', 'orientationchange'].forEach(ev => window.addEventListener(ev, () => setTimeout(positionOverlays, 300)));
 if (window.ResizeObserver) new ResizeObserver(positionOverlays).observe($('topbar'));
 window.addEventListener('resize', () => { positionOverlays(); if (typeof drawDialStatic === 'function') drawDialStatic(); });
 

@@ -1,6 +1,6 @@
 /* Service worker: makes the app shell work offline.
    Google Maps tiles/scripts are deliberately NOT cached (Google's terms don't allow it). */
-const VERSION = '2.1.0-sun';
+const VERSION = '2.1.1-edges';
 const CACHE = 'qibla-finder-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
